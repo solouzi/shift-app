@@ -1,0 +1,71 @@
+name: Build Android APK
+
+在：
+推送：
+  workflow_dispatch:
+
+工作：
+  构建：
+    连写：ubuntu-latest
+    步骤：
+      - 使用：actions/checkout@v4
+
+      - 用途：actions/setup-node@v4
+        与：
+          节点版本：20
+
+- 使用：actions/setup-java@v4
+        与：
+          分布范围：帖木儿
+Java版本：17
+
+      - name: 准备项目
+        运行：|
+mkdir -p www
+sed -i 's|https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js|./lunar.js|g' www/index.html
+curl -L -o www/lunar.js https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js
+          cat > package.json<<“EOF”
+          {
+"name": "shift-app",
+“版本”：“1.0.0”，
+"private": true,
+“依赖项”：{
+              "@capacitor/core": "^6.2.0",
+              "@capacitor/android": "^6.2.0"
+            },
+"devDependencies": {
+              "@capacitor/cli": "^6.2.0"
+            }
+          }
+          文件结束
+          cat > capacitor.config.json<<“EOF”
+          {
+"appId": “com.example.shiftapp”，
+"appName": "轮班排班",
+“webDir”：“www”，
+“服务器”：{
+"androidScheme": "https"
+            }
+          }
+          文件结束
+
+- 名称：安装依赖项
+运行：npm install
+
+- name: 添加 Android
+运行：npx cap add android
+
+- name: 同步
+运行：npx cap sync android
+
+- 名称：构建APK
+        运行：|
+进入 android 目录
+chmod +x gradlew
+./gradlew assembleDebug
+
+- name: 上传APK
+用法：actions/upload-artifact@v4
+        与：
+名称：shift-app-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
